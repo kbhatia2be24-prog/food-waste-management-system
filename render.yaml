@@ -34,7 +34,7 @@ services:
       # frontend. Change this if the frontend URL changes, or logins start failing at the
       # preflight with no useful error in the UI.
       - key: FRONTEND_ORIGIN
-        value: https://fwms-2t749arp6-oki-987f.vercel.app
+        value: https://food-waste-management-system-amber.vercel.app
 
       # The demo profile ships a fixed, publicly-known JWT secret so that a local run needs no
       # .env at all. That must not be what signs tokens on a public URL, so Render generates a
