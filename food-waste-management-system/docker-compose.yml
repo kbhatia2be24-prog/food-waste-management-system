@@ -1,0 +1,65 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: fwms-mysql
+    environment:
+      MYSQL_DATABASE: fwms
+      MYSQL_USER: fwms
+      MYSQL_PASSWORD: ${DB_PASSWORD:-fwms_dev_2026}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev_2026}
+    ports:
+      - "3306:3306"
+    volumes:
+      - fwms-mysql-data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "fwms", "-p${DB_PASSWORD:-fwms_dev_2026}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ml-service:
+    build: ./ml-service
+    container_name: fwms-ml
+    profiles: ["full"]
+    environment:
+      ML_INTERNAL_API_KEY: ${ML_INTERNAL_API_KEY:-change-this-shared-internal-key}
+      ML_MODELS_DIR: /app/models
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./ml-service/models:/app/models
+      - ./database/seed:/app/seed
+
+  backend:
+    # The context is the repository root: the image generates its own seed data from scripts/.
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: fwms-backend
+    profiles: ["full"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/fwms?serverTimezone=Asia/Kolkata&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USERNAME: fwms
+      DB_PASSWORD: ${DB_PASSWORD:-fwms_dev_2026}
+      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-random-string-of-at-least-32-characters}
+      ML_BASE_URL: http://ml-service:8000
+      ML_INTERNAL_API_KEY: ${ML_INTERNAL_API_KEY:-change-this-shared-internal-key}
+      FRONTEND_ORIGIN: http://localhost:5173
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    container_name: fwms-frontend
+    profiles: ["full"]
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+
+volumes:
+  fwms-mysql-data:

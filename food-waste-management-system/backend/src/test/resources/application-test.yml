@@ -1,0 +1,37 @@
+spring:
+  datasource:
+    url: "jdbc:h2:mem:fwms;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE"
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    clean-disabled: true
+
+fwms:
+  frontend-origin: "http://localhost:5173"
+  jwt:
+    # Fixed so the tests never depend on the developer's .env.
+    secret: "integration-test-secret-key-0123456789abcdef"
+    expiry-minutes: 60
+  seed:
+    enabled: false
+  jobs:
+    # No job runs during a test, so nothing changes under an assertion.
+    enabled: false
+  ml:
+    # Port 1 is never bound, so the probe fails the same way on every machine. Pointing at the
+    # real default would make the result depend on whether the developer happens to be running
+    # the model service, and the fallback path is exactly what these tests check.
+    base-url: "http://127.0.0.1:1"
+    connect-timeout-ms: 200
+    read-timeout-ms: 200
+
+logging:
+  level:
+    com.fwms: INFO

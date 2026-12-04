@@ -1,0 +1,37 @@
+# Environment
+.env
+*.local
+
+# Node
+node_modules/
+frontend/dist/
+npm-debug.log*
+
+# Wrangler's local emulator state and temp bundles
+.wrangler/
+
+# Java / Maven
+backend/target/
+*.class
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+ml-service/models/**/*.joblib
+
+# Generated data. The CSVs are committed so that a clone is self-contained and can be run
+# without Python; scripts/generate_seed_data.py reproduces them byte for byte.
+
+# IDE and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Test output
+tests/e2e/screenshots/
+tests/e2e/reports/

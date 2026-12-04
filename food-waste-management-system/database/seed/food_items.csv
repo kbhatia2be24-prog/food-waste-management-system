@@ -1,0 +1,23 @@
+id,name,category,active
+1,Aloo Paratha,BREAKFAST,true
+2,Poha,BREAKFAST,true
+3,Idli Sambar,BREAKFAST,true
+4,Bread Omelette,BREAKFAST,true
+5,Upma,BREAKFAST,true
+6,Chole Bhature,BREAKFAST,true
+7,Paneer Butter Masala,MAIN,true
+8,Dal Makhani,MAIN,true
+9,Yellow Dal,MAIN,true
+10,Rajma,MAIN,true
+11,Chole,MAIN,true
+12,Mixed Veg,SIDE,true
+13,Bottle Gourd Curry,SIDE,true
+14,Kadhi,SIDE,true
+15,Aloo Gobi,SIDE,true
+16,Veg Biryani,MAIN,true
+17,Jeera Rice,STAPLE,true
+18,Plain Rice,STAPLE,true
+19,Roti,STAPLE,true
+20,Khichdi,MAIN,true
+21,Kheer,DESSERT,true
+22,Gulab Jamun,DESSERT,true

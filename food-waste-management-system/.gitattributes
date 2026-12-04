@@ -1,0 +1,20 @@
+# Normalise line endings so the repository is identical on Windows, macOS and Linux.
+* text=auto eol=lf
+
+# Windows-only scripts must keep CRLF or they break when run.
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Scripts that run under bash must keep LF even on Windows.
+*.sh text eol=lf
+mvnw text eol=lf
+
+# Binary files git must not touch.
+*.png binary
+*.jpg binary
+*.ico binary
+*.jar binary
+*.joblib binary
+*.woff binary
+*.woff2 binary

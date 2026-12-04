@@ -1,0 +1,16 @@
+# Cloudflare. The site is static: `npm run build` writes dist/ and Cloudflare serves it.
+#
+# This uses Workers Static Assets, which is where Cloudflare Pages now lives — `wrangler pages
+# deploy` delegates here anyway. Deploy with `wrangler deploy` from this directory.
+#
+# The API base is NOT set here. It is a build-time variable (VITE_API_URL) baked into the bundle,
+# so it belongs in the build settings or on the command line before `npm run build`. Anything with
+# a VITE_ prefix is readable by anyone who loads the site.
+name = "fwms"
+compatibility_date = "2026-12-04"
+
+[assets]
+directory = "./dist"
+# Client-side routing: a path that is not a real file serves the app shell, so a refresh on
+# /admin/overview loads the page instead of 404ing.
+not_found_handling = "single-page-application"

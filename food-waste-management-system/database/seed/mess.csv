@@ -1,0 +1,4 @@
+id,name,location,cost_per_kg,active
+1,Hostel A Mess,"Hostel A block, north campus, Patiala",64.59,true
+2,Hostel B Mess,"Hostel B block, east campus, Patiala",55.38,true
+3,Hostel C Mess,"Hostel C block, west campus, Patiala",59.13,true

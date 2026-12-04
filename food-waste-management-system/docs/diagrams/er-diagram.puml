@@ -1,0 +1,282 @@
+@startuml er-diagram
+' Entity relationship diagram for the food waste management system.
+' Renders without Graphviz thanks to the bundled Smetana layout engine.
+!pragma layout smetana
+
+hide circle
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #D9DEE3
+  ArrowColor #5A6572
+  FontName IBM Plex Sans
+  FontSize 12
+  AttributeFontSize 11
+}
+skinparam package {
+  BackgroundColor #F4F6F8
+  BorderColor #D9DEE3
+  FontName IBM Plex Sans
+  FontSize 13
+}
+
+title Food waste management system - entity relationship diagram
+
+package "People and places" {
+  entity users {
+    * id : BIGINT <<PK>>
+    --
+    * full_name : VARCHAR(120)
+    * email : VARCHAR(160) <<unique>>
+    * password_hash : VARCHAR(100)
+    * role : VARCHAR(20)
+    mess_id : BIGINT <<FK>>
+    * active : BOOLEAN
+    * created_at : TIMESTAMP
+  }
+
+  entity students {
+    * id : BIGINT <<PK>>
+    --
+    * user_id : BIGINT <<FK>> <<unique>>
+    * roll_number : VARCHAR(20) <<unique>>
+    * hostel : VARCHAR(60)
+    * mess_id : BIGINT <<FK>>
+    * year_of_study : INT
+    * active : BOOLEAN
+  }
+
+  entity mess {
+    * id : BIGINT <<PK>>
+    --
+    * name : VARCHAR(100)
+    * location : VARCHAR(120)
+    * cost_per_kg : DECIMAL(10,2)
+    * active : BOOLEAN
+  }
+
+  entity ngos {
+    * id : BIGINT <<PK>>
+    --
+    * name : VARCHAR(120)
+    contact_person : VARCHAR(120)
+    phone : VARCHAR(20)
+    email : VARCHAR(160)
+    * city : VARCHAR(80)
+    * active : BOOLEAN
+  }
+}
+
+package "Menu and catalogue" {
+  entity meal {
+    * id : BIGINT <<PK>>
+    --
+    * mess_id : BIGINT <<FK>>
+    * meal_date : DATE
+    * meal_type : VARCHAR(20)
+    weather : VARCHAR(20)
+    * event_type : VARCHAR(20)
+    event_name : VARCHAR(120)
+    * registered_students : INT
+    booking_cutoff_at : TIMESTAMP
+    --
+    unique (mess_id, meal_date, meal_type)
+  }
+
+  entity menu {
+    * id : BIGINT <<PK>>
+    --
+    * meal_id : BIGINT <<FK>> <<unique>>
+    notes : VARCHAR(255)
+    created_by : BIGINT <<FK>>
+  }
+
+  entity menu_items {
+    * id : BIGINT <<PK>>
+    --
+    * menu_id : BIGINT <<FK>>
+    * food_item_id : BIGINT <<FK>>
+  }
+
+  entity food_items {
+    * id : BIGINT <<PK>>
+    --
+    * name : VARCHAR(100)
+    * category : VARCHAR(20)
+    * active : BOOLEAN
+  }
+
+  entity ingredients {
+    * id : BIGINT <<PK>>
+    --
+    * name : VARCHAR(80)
+    * unit : VARCHAR(10)
+  }
+
+  entity food_item_ingredients {
+    * id : BIGINT <<PK>>
+    --
+    * food_item_id : BIGINT <<FK>>
+    * ingredient_id : BIGINT <<FK>>
+    * qty_per_student : DECIMAL(6,3)
+  }
+}
+
+package "Daily operations" {
+  entity meal_attendance {
+    * id : BIGINT <<PK>>
+    --
+    * meal_id : BIGINT <<FK>>
+    * student_id : BIGINT <<FK>>
+    * will_attend : BOOLEAN
+    * marked_at : TIMESTAMP
+    --
+    unique (meal_id, student_id)
+  }
+
+  entity daily_food_preparation {
+    * id : BIGINT <<PK>>
+    --
+    * meal_id : BIGINT <<FK>>
+    * food_item_id : BIGINT <<FK>>
+    * prepared_qty_kg : DECIMAL(10,2)
+    recorded_by : BIGINT <<FK>>
+  }
+
+  entity food_consumption {
+    * id : BIGINT <<PK>>
+    --
+    * meal_id : BIGINT <<FK>> <<unique>>
+    * students_served : INT
+    * bookings_count : INT
+    * served_qty_kg : DECIMAL(10,2)
+    recorded_by : BIGINT <<FK>>
+  }
+
+  entity food_waste {
+    * id : BIGINT <<PK>>
+    --
+    * meal_id : BIGINT <<FK>>
+    food_item_id : BIGINT <<FK>>
+    * waste_type : VARCHAR(20)
+    * quantity_kg : DECIMAL(10,2)
+    reason : VARCHAR(255)
+    recorded_by : BIGINT <<FK>>
+  }
+
+  entity inventory {
+    * id : BIGINT <<PK>>
+    --
+    * mess_id : BIGINT <<FK>>
+    * ingredient_id : BIGINT <<FK>>
+    * current_stock : DECIMAL(10,2)
+    * reorder_level : DECIMAL(10,2)
+    * unit_cost : DECIMAL(10,2)
+    * updated_at : TIMESTAMP
+    --
+    unique (mess_id, ingredient_id)
+  }
+}
+
+package "Intelligence and outcomes" {
+  entity predictions {
+    * id : BIGINT <<PK>>
+    --
+    * meal_id : BIGINT <<FK>>
+    * predicted_attendance : INT
+    * recommended_qty_kg : DECIMAL(10,2)
+    * expected_waste_kg : DECIMAL(10,2)
+    baseline_qty_kg : DECIMAL(10,2)
+    reduction_percent : DECIMAL(5,2)
+    * waste_risk : VARCHAR(20)
+    * source : VARCHAR(20)
+    model_version : VARCHAR(20)
+    input_payload : TEXT
+    top_factors : TEXT
+    message : VARCHAR(500)
+    requested_by : BIGINT <<FK>>
+    * created_at : TIMESTAMP
+  }
+
+  entity feedback {
+    * id : BIGINT <<PK>>
+    --
+    * meal_id : BIGINT <<FK>>
+    * student_id : BIGINT <<FK>>
+    * type : VARCHAR(20)
+    rating : INT
+    food_item_id : BIGINT <<FK>>
+    issue_category : VARCHAR(20)
+    comment : VARCHAR(1000)
+    status : VARCHAR(20)
+    * created_at : TIMESTAMP
+  }
+
+  entity donations {
+    * id : BIGINT <<PK>>
+    --
+    * mess_id : BIGINT <<FK>>
+    meal_id : BIGINT <<FK>>
+    * food_description : VARCHAR(255)
+    * quantity_kg : DECIMAL(10,2)
+    * available_until : TIMESTAMP
+    pickup_location : VARCHAR(160)
+    ngo_id : BIGINT <<FK>>
+    * status : VARCHAR(20)
+    * reported_at : TIMESTAMP
+    notified_at : TIMESTAMP
+    accepted_at : TIMESTAMP
+    pickup_scheduled_at : TIMESTAMP
+    picked_up_at : TIMESTAMP
+    completed_at : TIMESTAMP
+    reported_by : BIGINT <<FK>>
+    notes : VARCHAR(500)
+  }
+
+  entity notifications {
+    * id : BIGINT <<PK>>
+    --
+    recipient_user_id : BIGINT <<FK>>
+    recipient_ngo_id : BIGINT <<FK>>
+    * channel : VARCHAR(20)
+    * title : VARCHAR(160)
+    * body : VARCHAR(1000)
+    related_type : VARCHAR(40)
+    related_id : BIGINT
+    read_at : TIMESTAMP
+    * created_at : TIMESTAMP
+  }
+}
+
+mess ||--o{ users : "employs manager"
+mess ||--o{ students : "feeds"
+users ||--|| students : "is"
+mess ||--o{ meal : "serves"
+meal ||--|| menu : "has"
+menu ||--o{ menu_items : "lists"
+food_items ||--o{ menu_items : "appears in"
+food_items ||--o{ food_item_ingredients : "needs"
+ingredients ||--o{ food_item_ingredients : "used in"
+mess ||--o{ inventory : "stocks"
+ingredients ||--o{ inventory : "stored as"
+meal ||--o{ meal_attendance : "booked by"
+students ||--o{ meal_attendance : "books"
+meal ||--o{ daily_food_preparation : "prepared as"
+food_items ||--o{ daily_food_preparation : "cooked in"
+meal ||--|| food_consumption : "consumed as"
+meal ||--o{ food_waste : "wastes"
+food_items ||--o{ food_waste : "wasted as"
+meal ||--o{ predictions : "predicted for"
+meal ||--o{ feedback : "rated in"
+students ||--o{ feedback : "gives"
+food_items ||--o{ feedback : "about"
+mess ||--o{ donations : "donates"
+meal ||--o{ donations : "surplus from"
+ngos ||--o{ donations : "collects"
+users ||--o{ notifications : "receives"
+ngos ||--o{ notifications : "receives"
+
+@enduml

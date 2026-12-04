@@ -1,0 +1,53 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "run",
+        "dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "backend",
+      "runtimeExecutable": "backend/mvnw.cmd",
+      "runtimeArgs": [
+        "-f",
+        "backend/pom.xml",
+        "-q",
+        "spring-boot:run"
+      ],
+      "port": 8080
+    },
+    {
+      "name": "backend-demo",
+      "runtimeExecutable": "backend/mvnw.cmd",
+      "runtimeArgs": [
+        "-f",
+        "backend/pom.xml",
+        "-q",
+        "spring-boot:run",
+        "-Dspring-boot.run.profiles=demo"
+      ],
+      "port": 8080
+    },
+    {
+      "name": "ml-service",
+      "runtimeExecutable": "ml-service/.venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--app-dir",
+        "ml-service",
+        "--port",
+        "8000"
+      ],
+      "port": 8000
+    }
+  ]
+}

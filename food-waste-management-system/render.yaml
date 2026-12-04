@@ -1,0 +1,53 @@
+# Render Blueprint: the backend as code, so the service is reproducible instead of being clicked
+# together in a dashboard. Render reads this file from the repository root.
+#
+# Create it with: Render dashboard -> New -> Blueprint -> pick this repository.
+#
+# Why Render and not Cloudflare, where the frontend lives: Workers run JavaScript and WebAssembly,
+# not a JVM, and Cloudflare Containers -- which could run this image -- are gated behind the
+# Workers Paid plan. Render's free tier runs a Docker image with no card on file.
+services:
+  - type: web
+    name: fwms-backend
+    runtime: docker
+    plan: free
+    # Closest free region to India; the frontend is on Cloudflare's edge either way.
+    region: singapore
+
+    # The build context is the repository root, not backend/: the image also generates its seed
+    # data from scripts/generate_seed_data.py.
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+
+    # Spring Boot's actuator. Render waits for this to answer before sending traffic, which on a
+    # free instance matters: the JVM needs a while to come up after a cold start.
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+
+    envVars:
+      # The H2 profile. The image carries its own pre-seeded database, so there is no managed
+      # database to attach and nothing to pay for.
+      - key: SPRING_PROFILES_ACTIVE
+        value: demo
+
+      # CORS. The backend answers browser calls only from this exact origin -- the deployed
+      # frontend. Change this if the frontend URL changes, or logins start failing at the
+      # preflight with no useful error in the UI.
+      - key: FRONTEND_ORIGIN
+        value: https://fwms.fwms-frontend.workers.dev
+
+      # The demo profile ships a fixed, publicly-known JWT secret so that a local run needs no
+      # .env at all. That must not be what signs tokens on a public URL, so Render generates a
+      # real one and keeps it out of the repository.
+      - key: FWMS_JWT_SECRET
+        generateValue: true
+
+      # The H2 web console would otherwise be registered. It is behind authentication, but an
+      # internet-facing instance has no business exposing a database browser at all.
+      - key: SPRING_H2_CONSOLE_ENABLED
+        value: "false"
+
+      # The scheduled jobs (meal rollover, donation expiry) are fine to leave on: they are what
+      # creates each day's meals. Set this to false to freeze the demo data in place.
+      - key: FWMS_JOBS_ENABLED
+        value: "true"

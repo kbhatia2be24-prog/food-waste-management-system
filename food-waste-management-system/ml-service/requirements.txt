@@ -1,0 +1,15 @@
+# FWMS machine learning service dependencies.
+# Pinned to the versions verified on Python 3.13.4 (Windows) for this repository.
+
+fastapi==0.141.1
+uvicorn[standard]==0.53.0
+pydantic==2.13.5
+python-dotenv==1.2.3
+pandas==3.0.5
+numpy==2.5.3
+scikit-learn==1.9.1
+xgboost==3.4.1
+shap==0.52.0
+joblib==1.6.0
+httpx==0.28.1
+pytest==9.1.1

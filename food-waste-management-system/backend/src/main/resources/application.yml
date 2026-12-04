@@ -1,0 +1,81 @@
+spring:
+  application:
+    name: fwms-backend
+  # The API authenticates with bearer tokens only, so Boot's default in-memory user
+  # (and the random password it logs on every start) would be misleading noise.
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  config:
+    # Resolved against the working directory, which differs by launcher: backend/ when started by
+    # scripts/start-all, the repository root when started with -f backend/pom.xml. Both entries are
+    # optional, so whichever does not apply is ignored instead of failing the start.
+    import:
+      - "optional:file:../.env[.properties]"
+      - "optional:file:./.env[.properties]"
+  datasource:
+    url: "${DB_URL:jdbc:mysql://localhost:3306/fwms?serverTimezone=Asia/Kolkata&allowPublicKeyRetrieval=true&useSSL=false}"
+    username: "${DB_USERNAME:fwms}"
+    password: "${DB_PASSWORD:fwms_dev_2026}"
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info"
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.fwms: INFO
+
+fwms:
+  frontend-origin: "${FRONTEND_ORIGIN:http://localhost:5173}"
+  jwt:
+    # No default: the application refuses to start without a real secret in .env.
+    secret: "${JWT_SECRET:}"
+    expiry-minutes: ${JWT_EXPIRY_MINUTES:480}
+  booking-cutoff-hours: ${FWMS_BOOKING_CUTOFF_HOURS:4}
+  go-live-date: "${FWMS_GO_LIVE_DATE:2026-03-17}"
+  impact:
+    # Food waste averages about 2.5 kg CO2e per kg across production, transport and disposal, and a
+    # served portion is about 0.4 kg. Both are configurable so the report can cite its own sources.
+    co2e-factor-kg-per-kg: ${FWMS_IMPACT_CO2E_FACTOR:2.5}
+    kg-per-meal: ${FWMS_IMPACT_KG_PER_MEAL:0.4}
+  seed:
+    enabled: ${FWMS_SEED_ENABLED:false}
+    dir: "${FWMS_SEED_DIR:../database/seed}"
+  meal-start:
+    breakfast: "${FWMS_MEAL_START_BREAKFAST:07:30}"
+    lunch: "${FWMS_MEAL_START_LUNCH:12:30}"
+    dinner: "${FWMS_MEAL_START_DINNER:19:30}"
+  donation:
+    # How long surplus food stays safe to collect. An offer nobody takes in this window expires.
+    safe-window-hours: ${FWMS_DONATION_SAFE_WINDOW_HOURS:4}
+  jobs:
+    # Turned off in tests, so no job runs while a test is asserting on the data.
+    enabled: ${FWMS_JOBS_ENABLED:true}
+    ensure-meals-cron: "${FWMS_JOB_ENSURE_MEALS_CRON:0 5 0 * * *}"
+    batch-predictions-cron: "${FWMS_JOB_BATCH_PREDICTIONS_CRON:0 0 20 * * *}"
+    expire-donations-cron: "${FWMS_JOB_EXPIRE_DONATIONS_CRON:0 0 * * * *}"
+    low-stock-cron: "${FWMS_JOB_LOW_STOCK_CRON:0 30 6 * * *}"
+  ml:
+    base-url: "${ML_BASE_URL:http://localhost:8000}"
+    internal-api-key: "${ML_INTERNAL_API_KEY:}"
+    connect-timeout-ms: ${ML_CONNECT_TIMEOUT_MS:1000}
+    read-timeout-ms: ${ML_READ_TIMEOUT_MS:3000}
